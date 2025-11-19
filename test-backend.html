@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend API Tester</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #333; margin-bottom: 20px; }
+        .section { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h2 { color: #667eea; margin-bottom: 15px; }
+        button { background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #5568d3; }
+        .result { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-top: 10px; white-space: pre-wrap; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto; }
+        .success { color: green; }
+        .error { color: red; }
+        input, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎌 Anime Character Management - Backend API Tester</h1>
+        
+        <!-- Characters Section -->
+        <div class="section">
+            <h2>📝 Characters API</h2>
+            <button onclick="testGetCharacters()">Get All Characters</button>
+            <button onclick="testCreateCharacter()">Create Test Character</button>
+            <div id="charactersResult" class="result"></div>
+        </div>
+
+        <!-- Series Section -->
+        <div class="section">
+            <h2>🎬 Series API</h2>
+            <button onclick="testGetSeries()">Get All Series</button>
+            <button onclick="testCreateSeries()">Create Test Series</button>
+            <div id="seriesResult" class="result"></div>
+        </div>
+
+        <!-- Abilities Section -->
+        <div class="section">
+            <h2>⚡ Abilities API</h2>
+            <button onclick="testGetAbilities()">Get All Abilities</button>
+            <button onclick="testCreateAbility()">Create Test Ability</button>
+            <div id="abilitiesResult" class="result"></div>
+        </div>
+
+        <!-- Users Section -->
+        <div class="section">
+            <h2>👤 Users API</h2>
+            <button onclick="testGetUsers()">Get All Users</button>
+            <button onclick="testCreateUser()">Create Test User</button>
+            <div id="usersResult" class="result"></div>
+        </div>
+
+        <!-- Custom Test Section -->
+        <div class="section">
+            <h2>🔧 Custom API Test</h2>
+            <label>Endpoint:</label>
+            <input type="text" id="customEndpoint" placeholder="/api/characters" value="/api/characters">
+            <label>Method:</label>
+            <select id="customMethod">
+                <option>GET</option>
+                <option>POST</option>
+                <option>PUT</option>
+                <option>DELETE</option>
+            </select>
+            <label>Body (JSON):</label>
+            <textarea id="customBody" rows="5" placeholder='{"characterName": "Test"}'></textarea>
+            <button onclick="testCustom()">Send Request</button>
+            <div id="customResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:8080';
+
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            try {
+                const options = {
+                    method,
+                    headers: { 'Content-Type': 'application/json' }
+                };
+                if (body) options.body = JSON.stringify(body);
+                
+                const response = await fetch(BASE_URL + endpoint, options);
+                const data = await response.json();
+                return { success: true, data, status: response.status };
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        function displayResult(elementId, result) {
+            const element = document.getElementById(elementId);
+            if (result.success) {
+                element.innerHTML = `<span class="success">✅ Success (${result.status})</span>\n${JSON.stringify(result.data, null, 2)}`;
+            } else {
+                element.innerHTML = `<span class="error">❌ Error: ${result.error}</span>`;
+            }
+        }
+
+        // Characters
+        async function testGetCharacters() {
+            const result = await apiCall('/api/characters');
+            displayResult('charactersResult', result);
+        }
+
+        async function testCreateCharacter() {
+            const character = {
+                characterName: "Naruto Uzumaki",
+                animeSeries: "Naruto",
+                role: "Protagonist",
+                age: 17,
+                powerLevel: 95
+            };
+            const result = await apiCall('/api/characters', 'POST', character);
+            displayResult('charactersResult', result);
+        }
+
+        // Series
+        async function testGetSeries() {
+            const result = await apiCall('/api/anime-series');
+            displayResult('seriesResult', result);
+        }
+
+        async function testCreateSeries() {
+            const series = {
+                title: "Naruto",
+                genre: "Action, Adventure",
+                studio: "Pierrot",
+                episodes: 220,
+                releaseDate: "2002-10-03",
+                status: "Completed",
+                popularity: 95
+            };
+            const result = await apiCall('/api/anime-series', 'POST', series);
+            displayResult('seriesResult', result);
+        }
+
+        // Abilities
+        async function testGetAbilities() {
+            const result = await apiCall('/api/abilities');
+            displayResult('abilitiesResult', result);
+        }
+
+        async function testCreateAbility() {
+            const ability = {
+                abilityName: "Rasengan",
+                description: "A spinning ball of chakra",
+                powerLevel: 85,
+                category: "Ninjutsu"
+            };
+            const result = await apiCall('/api/abilities', 'POST', ability);
+            displayResult('abilitiesResult', result);
+        }
+
+        // Users
+        async function testGetUsers() {
+            const result = await apiCall('/api/users');
+            displayResult('usersResult', result);
+        }
+
+        async function testCreateUser() {
+            const user = {
+                email: "test@test.com",
+                password: "test123",
+                username: "testuser",
+                role: "USER"
+            };
+            const result = await apiCall('/api/users', 'POST', user);
+            displayResult('usersResult', result);
+        }
+
+        // Custom
+        async function testCustom() {
+            const endpoint = document.getElementById('customEndpoint').value;
+            const method = document.getElementById('customMethod').value;
+            const bodyText = document.getElementById('customBody').value;
+            
+            let body = null;
+            if (bodyText && method !== 'GET') {
+                try {
+                    body = JSON.parse(bodyText);
+                } catch (e) {
+                    displayResult('customResult', { success: false, error: 'Invalid JSON: ' + e.message });
+                    return;
+                }
+            }
+            
+            const result = await apiCall(endpoint, method, body);
+            displayResult('customResult', result);
+        }
+
+        // Auto-test on load
+        window.onload = () => {
+            console.log('Backend API Tester loaded. Click buttons to test endpoints.');
+        };
+    </script>
+</body>
+</html>
